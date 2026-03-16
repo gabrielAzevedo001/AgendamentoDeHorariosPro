@@ -14,9 +14,9 @@ namespace AgendamentoDeHorariosPro.Controllers
             _context = context;
         }
 
-        // GET: api/profissionais
-        [HttpGet]
-        public IActionResult ListarProfissionais()
+        // GET: api/profissionais/listAllActives
+        [HttpGet("listAllActives")]
+        public IActionResult ListarProfissionaisAtivos()
         {
             var profissionais = _context.Clientes
                 .Where(p => p.Ativo == true)
@@ -24,8 +24,16 @@ namespace AgendamentoDeHorariosPro.Controllers
             return Ok(profissionais);
         }
 
-        // GET api/profissionais/{id}
-        [HttpGet("{id}")]
+        // GET: api/profissionais/listAll
+        [HttpGet("listAll")]
+        public IActionResult ListarProfissionais()
+        {
+            var profissionais = _context.Clientes.ToList();
+            return Ok(profissionais);
+        }
+
+        // GET api/profissionais/findById/{id}
+        [HttpGet("findById/{id}")]
         public IActionResult BuscarPorId(int id)
         {
             var profissionais = _context.Clientes.Find(id);
@@ -43,8 +51,8 @@ namespace AgendamentoDeHorariosPro.Controllers
             return CreatedAtAction(nameof(BuscarPorId), new { id = profissionais.Id }, profissionais);
         }
 
-        // DELETE api/profissionais/{id}
-        [HttpDelete("{id}")]
+        // DELETE api/profissionais/delete/{id}
+        [HttpDelete("delete/{id}")]
         public IActionResult Deletar(int id)
         {
             var profissionais = _context.Profissionais.Find(id);
@@ -55,8 +63,8 @@ namespace AgendamentoDeHorariosPro.Controllers
             return NoContent();
         }
 
-        // PUT api/profissionais/{id}
-        [HttpPut("{id}")]
+        // PUT api/profissionais/inactivate/{id}
+        [HttpPut("inactivate/{id}")]
         public IActionResult Inativar(int id)
         {
             var profissionais = _context.Profissionais.Find(id);
@@ -69,5 +77,21 @@ namespace AgendamentoDeHorariosPro.Controllers
 
         }
 
+        // PATCH api/profissionais/update/{id}
+        [HttpPatch("update/{id}")]
+        public IActionResult Atualizar(int id, [FromBody] Profissional profissionalAtualizado)
+        {
+            var profissional = _context.Clientes.Find(id);
+            if (profissional == null) return NotFound();
+
+            if (profissionalAtualizado.Nome is not null) profissional.Nome = profissionalAtualizado.Nome;
+            if (profissionalAtualizado.Cpf is not null) profissional.Cpf = profissionalAtualizado.Cpf;
+            if (profissionalAtualizado.Telefone is not null) profissional.Telefone = profissionalAtualizado.Telefone;
+            if (profissionalAtualizado.Email is not null) profissional.Email = profissionalAtualizado.Email;
+
+            _context.SaveChanges();
+            return Ok(profissional);
+
+        }
     }
 }

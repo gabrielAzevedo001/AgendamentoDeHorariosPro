@@ -14,9 +14,9 @@ namespace AgendamentoDeHorariosPro.Controllers
             _context = context;
         }
 
-        // GET: api/clientes
-        [HttpGet]
-        public IActionResult ListarClientes()
+        // GET: api/clientes/listAllActives
+        [HttpGet("listAllActives")]
+        public IActionResult ListarClientesAtivos()
         {
             var clientes = _context.Clientes
                 .Where(c => c.Ativo == true)
@@ -24,8 +24,16 @@ namespace AgendamentoDeHorariosPro.Controllers
             return Ok(clientes);
         }
 
-        // GET api/clientes/{id}
-        [HttpGet("{id}")]
+        // GET: api/clientes/listAll
+        [HttpGet("listAll")]
+        public IActionResult ListarClientes()
+        {
+            var clientes = _context.Clientes.ToList();
+            return Ok(clientes);
+        }
+
+        // GET api/clientes/findById/{id}
+        [HttpGet("findById/{id}")]
         public IActionResult BuscarPorId(int id)
         {
             var cliente = _context.Clientes.Find(id);
@@ -43,8 +51,8 @@ namespace AgendamentoDeHorariosPro.Controllers
             return CreatedAtAction(nameof(BuscarPorId), new { id = cliente.Id }, cliente);
         }
 
-        // DELETE api/clientes/{id}
-        [HttpDelete("{id}")]
+        // DELETE api/clientes/delete/{id}
+        [HttpDelete("delete/{id}")]
         public IActionResult Deletar(int id)
         {
             var cliente = _context.Clientes.Find(id);
@@ -55,8 +63,8 @@ namespace AgendamentoDeHorariosPro.Controllers
             return NoContent();
         }
 
-        // PUT api/clientes/{id}
-        [HttpPut("{id}")]
+        // PUT api/clientes/inactivate/{id}
+        [HttpPut("inactivate/{id}")]
         public IActionResult Inativar(int id)
         {
             var cliente = _context.Clientes.Find(id);
@@ -67,6 +75,22 @@ namespace AgendamentoDeHorariosPro.Controllers
             _context.SaveChanges();
             return Ok(cliente);
             
+        }
+
+        // PATCH api/clientes/update/{id}
+        [HttpPatch("update/{id}")]
+        public IActionResult Atualizar(int id, [FromBody] Cliente clienteAtualizado) 
+        {
+            var cliente = _context.Clientes.Find(id);
+            if (cliente == null) return NotFound();
+
+            if (clienteAtualizado.Nome is not null) cliente.Nome = clienteAtualizado.Nome;
+            if (clienteAtualizado.Cpf is not null) cliente.Cpf = clienteAtualizado.Cpf;
+            if (clienteAtualizado.Telefone is not null) cliente.Telefone = clienteAtualizado.Telefone;
+            if (clienteAtualizado.Email is not null) cliente.Email = clienteAtualizado.Email;
+
+            _context.SaveChanges();
+            return Ok(cliente);
         }
 
     }
