@@ -1,0 +1,6 @@
+@AgendamentoDeHorariosPro_HostAddress = http://localhost:5055
+
+GET {{AgendamentoDeHorariosPro_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
